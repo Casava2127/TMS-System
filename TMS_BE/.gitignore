@@ -1,0 +1,71 @@
+HELP.md
+target/
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+
+### Bảo mật / cấu hình nhạy cảm (QUAN TRỌNG) ###
+# Không commit file cấu hình chứa mật khẩu DB, OAuth2 key, crypto_key...
+application-local.yml
+application-local.yaml
+application-local.properties
+application-dev.yml
+application-secret*.yml
+*-secret.yml
+.env
+.env.*
+crypto_key*
+*.key
+*.pem
+*.p12
+*.jks
+*.keystore
+
+### Log (Fluentd / Spring) ###
+logs/
+*.log
+*.log.*
+
+### File upload / lưu trữ tạm (MinIO local, ảnh học viên, PDF chứng chỉ) ###
+uploads/
+storage/
+tmp/
+temp/
+*.tmp
+
+### File Excel/PDF sinh ra khi import/export ###
+export/
+/data/
+
+### OS ###
+.DS_Store
+Thumbs.db
+desktop.ini

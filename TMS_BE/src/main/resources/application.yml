@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: tms-service
+  datasource:
+    url: ${DB_URL:jdbc:mysql://192.168.1.81:3306/tms_db?useUnicode=true&characterEncoding=UTF-8&serverTimezone=UTC}
+    username: ${DB_USER:tms_user}
+    password: ${DB_PWD:tuxa}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 30000
+  jpa:
+    database-platform: org.hibernate.dialect.MySQL8Dialect
+    hibernate:
+      ddl-auto: none          # KHÔNG cho JPA tạo bảng — bạn đã có DB rồi
+    open-in-view: false
+
+server:
+  port: ${PORT:11080}
+
+eureka:
+  client:
+    enabled: false            # tạm tắt khi chưa có Eureka server để app chạy được
