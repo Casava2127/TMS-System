@@ -1,0 +1,6 @@
+**/target/
+**/.env
+**/node_modules/
+**/.DS_Store
+**/build/
+*.class
