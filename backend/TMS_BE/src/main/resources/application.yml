@@ -3,8 +3,9 @@ spring:
     name: tms-service
   datasource:
     url: ${DB_URL:jdbc:mysql://192.168.1.81:3306/tms_db?useUnicode=true&characterEncoding=UTF-8&serverTimezone=UTC}
-    username: ${DB_USER:tms_user}
-    password: ${DB_PWD:tuxa}
+    username: ${DB_USER:tms_user}          # ma hoa bang BSSCrypto
+    password: ${DB_PWD:tuxa}               # giai ma bang crypto_key
+    crypto_key: ${crypto_key:TMS_DEV}
     driver-class-name: com.mysql.cj.jdbc.Driver
     hikari:
       maximum-pool-size: 10
@@ -13,7 +14,7 @@ spring:
   jpa:
     database-platform: org.hibernate.dialect.MySQL8Dialect
     hibernate:
-      ddl-auto: none          # KHÔNG cho JPA t?o b?ng ? b?n ?ã có DB r?i
+      ddl-auto: none          # KHONG cho JPA tao bang vi da co DB san
     open-in-view: false
 
 server:
@@ -21,4 +22,25 @@ server:
 
 eureka:
   client:
-    enabled: false            # t?m t?t khi ch?a có Eureka server ?? app ch?y ???c
+    enabled: false            # tam tat khi chua co Eureka server de app chay duoc
+
+oauth2:
+  oauth:
+    publicKeyEndpointUri: ${AUTH_URL:https://uaa.example.vn/oauth/token_key}
+    clientId: ${oauth_client_id:tms-service}
+    secret: ${oauth_secret:tms-secret}
+    url-permit-all: /actuator/**,/v3/api-docs,/swagger-ui/**,/login,/danh-muc/**
+    url-permit-all-by-ip-range: /actuator/**
+    ip-range-permit-all: 127.0.0.1/32
+
+object-storage:
+  url: ${obj_url:http://192.168.1.81:9000}
+  access-key: ${obj_access_key:minioadmin}
+  secret-key: ${obj_secret_key:minioadmin}
+  bucket: tms
+
+logging:
+  fluentd:
+    host: ${fluentd_host:127.0.0.1}
+    port: 24224
+    tag: TMS.APP
