@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 
 const route = useRoute()
 const activeMenu = computed(() => route.path)
+const apiBase = import.meta.env.VITE_API_BASE || '/api'
 
 const menus = [
   { index: '/', title: 'Trang chủ', icon: 'HomeFilled' },
@@ -46,13 +47,3 @@ const menus = [
     </el-container>
   </el-container>
 </template>
-
-<script lang="ts">
-export default {
-  computed: {
-    apiBase() {
-      return import.meta.env.VITE_API_BASE || '/api'
-    },
-  },
-}
-</script>
