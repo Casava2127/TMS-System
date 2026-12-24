@@ -1,0 +1,76 @@
+# =====================================================================
+# TMS - Full stack: MySQL + Backend (Spring Boot) + Frontend (Nginx) + MinIO
+# Chạy: docker compose up -d --build
+#   FE:      http://localhost:8080
+#   BE:      http://localhost:11080  (Swagger: /swagger-ui/)
+#   MinIO:   http://localhost:9001   (console)
+# Cấu hình mật khẩu qua .env (xem .env.example).
+# =====================================================================
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: tms-mysql
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      MYSQL_DATABASE: tms_db
+      MYSQL_USER: tms_user
+      MYSQL_PASSWORD: ${DB_PWD:-tuxa}
+    volumes:
+      - mysql_data:/var/lib/mysql
+      # Tự nạp schema + stored procedure lần đầu khởi tạo (chạy theo thứ tự tên file)
+      - ./backend/TMS_BE/src/main/resources/db:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 40s
+
+  backend:
+    build: ./backend/TMS_BE
+    container_name: tms-backend
+    restart: unless-stopped
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/tms_db?useUnicode=true&characterEncoding=UTF-8&serverTimezone=UTC
+      DB_USER: tms_user
+      DB_PWD: ${DB_PWD:-tuxa}
+      PORT: "11080"
+      obj_url: http://minio:9000
+      obj_access_key: ${MINIO_ROOT_USER:-minioadmin}
+      obj_secret_key: ${MINIO_ROOT_PASSWORD:-minioadmin}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "11080:11080"
+
+  frontend:
+    build: ./frontend/TMS_FE
+    container_name: tms-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+
+  minio:
+    image: minio/minio:latest
+    container_name: tms-minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+    volumes:
+      - minio_data:/data
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+
+volumes:
+  mysql_data:
+  minio_data:
