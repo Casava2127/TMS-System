@@ -30,7 +30,7 @@ public class DanhMucController {
         this.service = service;
     }
 
-    @Operation(summary = "Lấy danh mục theo loại (test luồng hạ tầng)")
+    @Operation(summary = "Lấy danh mục theo loại (dropdown dùng chung)")
     @GetMapping("/loai/{loaiDm}")
     public ResponseEntity<ApiResult> listByLoai(@PathVariable String loaiDm) {
         ApiResult rs = new ApiResult();
@@ -42,12 +42,48 @@ public class DanhMucController {
         return rs.getResponseEntity();
     }
 
-    @Operation(summary = "Tạo danh mục (test SP SIGNAL chống trùng)")
+    @Operation(summary = "Lấy chi tiết danh mục theo id")
+    @GetMapping("/{id}")
+    public ResponseEntity<ApiResult> get(@PathVariable Integer id) {
+        ApiResult rs = new ApiResult();
+        try {
+            rs.setData(service.get(id));
+        } catch (AppSqlException e) {
+            rs.setException(e);
+        }
+        return rs.getResponseEntity();
+    }
+
+    @Operation(summary = "Tạo danh mục (SP SIGNAL chống trùng mã)")
     @PostMapping("/create")
     public ResponseEntity<ApiResult> create(@Valid @RequestBody DanhMucDtoIn dto) {
         ApiResult rs = new ApiResult();
         try {
             rs.setData(service.create(dto));
+        } catch (AppSqlException e) {
+            rs.setException(e);
+        }
+        return rs.getResponseEntity();
+    }
+
+    @Operation(summary = "Cập nhật danh mục")
+    @PostMapping("/update/{id}")
+    public ResponseEntity<ApiResult> update(@PathVariable Integer id, @Valid @RequestBody DanhMucDtoIn dto) {
+        ApiResult rs = new ApiResult();
+        try {
+            rs.setData(service.update(id, dto));
+        } catch (AppSqlException e) {
+            rs.setException(e);
+        }
+        return rs.getResponseEntity();
+    }
+
+    @Operation(summary = "Xoá danh mục (SP chặn xoá khi đang được tham chiếu)")
+    @PostMapping("/delete/{id}")
+    public ResponseEntity<ApiResult> delete(@PathVariable Integer id) {
+        ApiResult rs = new ApiResult();
+        try {
+            rs.setData(service.delete(id));
         } catch (AppSqlException e) {
             rs.setException(e);
         }

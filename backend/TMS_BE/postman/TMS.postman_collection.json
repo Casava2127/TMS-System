@@ -1,0 +1,142 @@
+{
+  "info": {
+    "name": "TMS - Training Management System",
+    "description": "Bộ API TMS. Base URL mặc định http://localhost:11080 (gọi thẳng backend, dev không cần JWT). Có thể bấm 'Run collection' để chạy tuần tự: các request Create sẽ tự lưu ID vào biến cho request sau dùng.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:11080" },
+    { "key": "danhMucId", "value": "" },
+    { "key": "hocVienId", "value": "" },
+    { "key": "giaoVienId", "value": "" },
+    { "key": "khoaHocId", "value": "" },
+    { "key": "lopHocId", "value": "" },
+    { "key": "dangKyId", "value": "" },
+    { "key": "hocPhiId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "0. Health & Swagger",
+      "item": [
+        { "name": "Health", "request": { "method": "GET", "url": "{{baseUrl}}/actuator/health" } }
+      ]
+    },
+    {
+      "name": "1. Danh mục",
+      "item": [
+        { "name": "List theo loại (TRINH_DO)", "request": { "method": "GET", "url": "{{baseUrl}}/danh-muc/loai/TRINH_DO" } },
+        {
+          "name": "Create (lưu danhMucId)",
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "var d = pm.response.json().data;", "if (d && d.new_id) pm.collectionVariables.set('danhMucId', d.new_id);" ] } } ],
+          "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "url": "{{baseUrl}}/danh-muc/create", "body": { "mode": "raw", "raw": "{ \"loaiDm\": \"PHONG_HOC\", \"ma\": \"P201\", \"ten\": \"Phòng 201\", \"thuTu\": 3 }" } }
+        },
+        { "name": "Update", "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "url": "{{baseUrl}}/danh-muc/update/{{danhMucId}}", "body": { "mode": "raw", "raw": "{ \"loaiDm\": \"PHONG_HOC\", \"ma\": \"P201\", \"ten\": \"Phòng 201 (đã sửa)\", \"thuTu\": 3, \"trangThai\": 1 }" } } },
+        { "name": "Delete", "request": { "method": "POST", "url": "{{baseUrl}}/danh-muc/delete/{{danhMucId}}" } },
+        { "name": "Create TRÙNG (demo lỗi SIGNAL 400)", "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "url": "{{baseUrl}}/danh-muc/create", "body": { "mode": "raw", "raw": "{ \"loaiDm\": \"TRINH_DO\", \"ma\": \"A1\", \"ten\": \"Trùng mã\" }" } } }
+      ]
+    },
+    {
+      "name": "2. Học viên",
+      "item": [
+        { "name": "Search (phân trang)", "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "url": "{{baseUrl}}/hoc-vien/search", "body": { "mode": "raw", "raw": "{ \"hoTen\": \"\", \"pageNumber\": 1, \"pageSize\": 10 }" } } },
+        {
+          "name": "Create (lưu hocVienId)",
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "var d = pm.response.json().data;", "if (d && d.new_id) pm.collectionVariables.set('hocVienId', d.new_id);" ] } } ],
+          "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "url": "{{baseUrl}}/hoc-vien/create", "body": { "mode": "raw", "raw": "{ \"hoTen\": \"Lê Văn Test\", \"gioiTinh\": 1, \"ngaySinh\": \"2001-03-15\", \"email\": \"test@mail.com\", \"sdt\": \"0912345678\", \"diaChi\": \"123 Đường ABC\", \"xaphuongId\": 1 }" } }
+        },
+        { "name": "Get by id", "request": { "method": "GET", "url": "{{baseUrl}}/hoc-vien/{{hocVienId}}" } },
+        { "name": "Update", "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "url": "{{baseUrl}}/hoc-vien/update/{{hocVienId}}", "body": { "mode": "raw", "raw": "{ \"hoTen\": \"Lê Văn Test (sửa)\", \"gioiTinh\": 1, \"ngaySinh\": \"2001-03-15\", \"email\": \"test2@mail.com\", \"sdt\": \"0912345678\", \"diaChi\": \"456\", \"xaphuongId\": 1 }" } } },
+        { "name": "Province (Tỉnh/TP)", "request": { "method": "GET", "url": "{{baseUrl}}/hoc-vien/province" } },
+        { "name": "District theo Tỉnh (1)", "request": { "method": "POST", "url": "{{baseUrl}}/hoc-vien/district/1" } },
+        { "name": "Ward theo Huyện (1)", "request": { "method": "POST", "url": "{{baseUrl}}/hoc-vien/ward/1" } },
+        { "name": "Import Excel (.xlsx)", "request": { "method": "POST", "url": "{{baseUrl}}/hoc-vien/import", "body": { "mode": "formdata", "formdata": [ { "key": "file", "type": "file", "src": [] } ] }, "description": "Cột Excel theo thứ tự: maHv, hoTen, gioiTinh, ngaySinh(yyyy-MM-dd), email, sdt, diaChi, xaphuongId (dòng 1 là tiêu đề). Chọn file ở tab Body > form-data." } },
+        { "name": "Export Excel", "request": { "method": "GET", "url": "{{baseUrl}}/hoc-vien/export" }, "description": "Bấm Send and Download để lưu file .xlsx." },
+        { "name": "Upload avatar (cần MinIO)", "request": { "method": "POST", "url": "{{baseUrl}}/hoc-vien/{{hocVienId}}/avatar", "body": { "mode": "formdata", "formdata": [ { "key": "file", "type": "file", "src": [] } ] } } },
+        { "name": "Delete", "request": { "method": "POST", "url": "{{baseUrl}}/hoc-vien/delete/{{hocVienId}}" }, "description": "Sẽ lỗi nếu học viên đã có đăng ký (ràng buộc nghiệp vụ)." }
+      ]
+    },
+    {
+      "name": "3. Giáo viên",
+      "item": [
+        { "name": "List", "request": { "method": "GET", "url": "{{baseUrl}}/giao-vien" } },
+        {
+          "name": "Create (lưu giaoVienId)",
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "var d = pm.response.json().data;", "if (d && d.new_id) pm.collectionVariables.set('giaoVienId', d.new_id);" ] } } ],
+          "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "url": "{{baseUrl}}/giao-vien/create", "body": { "mode": "raw", "raw": "{ \"hoTen\": \"Phạm Thị Giáo\", \"chuyenMon\": \"Toán\", \"trinhDoId\": 3, \"soNamKn\": 4, \"ngayVaoLam\": \"2021-09-01\" }" } }
+        },
+        { "name": "Get by id", "request": { "method": "GET", "url": "{{baseUrl}}/giao-vien/{{giaoVienId}}" } },
+        { "name": "Update", "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "url": "{{baseUrl}}/giao-vien/update/{{giaoVienId}}", "body": { "mode": "raw", "raw": "{ \"hoTen\": \"Phạm Thị Giáo\", \"chuyenMon\": \"Toán - Lý\", \"trinhDoId\": 3, \"soNamKn\": 5, \"ngayVaoLam\": \"2021-09-01\" }" } } },
+        { "name": "Đổi trạng thái (1=Đang làm)", "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "url": "{{baseUrl}}/giao-vien/doi-trang-thai", "body": { "mode": "raw", "raw": "{ \"id\": {{giaoVienId}}, \"trangThai\": 1, \"lyDo\": \"\" }" } }, "description": "Đổi trangThai=0 (Nghỉ) khi GV còn lớp đang hoạt động sẽ bị SIGNAL TMS_CON_LOP." }
+      ]
+    },
+    {
+      "name": "4. Khóa học",
+      "item": [
+        { "name": "List", "request": { "method": "GET", "url": "{{baseUrl}}/khoa-hoc" } },
+        {
+          "name": "Create (jsoup sanitize + lưu khoaHocId)",
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "var d = pm.response.json().data;", "if (d && d.new_id) pm.collectionVariables.set('khoaHocId', d.new_id);" ] } } ],
+          "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "url": "{{baseUrl}}/khoa-hoc/create", "body": { "mode": "raw", "raw": "{ \"tenKh\": \"Tiếng Anh B1\", \"trinhDoId\": 3, \"soBuoi\": 24, \"hocPhi\": 2500000, \"moTa\": \"<b>Khoá B1</b><script>alert(1)</script>\" }" } }
+        },
+        { "name": "Get by id (xem moTa đã loại <script>)", "request": { "method": "GET", "url": "{{baseUrl}}/khoa-hoc/{{khoaHocId}}" } },
+        { "name": "Update", "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "url": "{{baseUrl}}/khoa-hoc/update/{{khoaHocId}}", "body": { "mode": "raw", "raw": "{ \"tenKh\": \"Tiếng Anh B1+\", \"trinhDoId\": 3, \"soBuoi\": 24, \"hocPhi\": 2600000, \"moTa\": \"Cập nhật\" }" } } }
+      ]
+    },
+    {
+      "name": "5. Lớp học",
+      "item": [
+        {
+          "name": "Create + lịch (JSON_TABLE, lưu lopHocId)",
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "var d = pm.response.json().data;", "if (d && d.new_id) pm.collectionVariables.set('lopHocId', d.new_id);" ] } } ],
+          "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "url": "{{baseUrl}}/lop-hoc/create", "body": { "mode": "raw", "raw": "{ \"khoaHocId\": {{khoaHocId}}, \"giaoVienId\": {{giaoVienId}}, \"phongHocId\": 8, \"ngayKhaiGiang\": \"2026-02-01\", \"siSoMax\": 30, \"lichHoc\": [ { \"thu\": 2, \"caHocId\": 5, \"phongId\": 8 }, { \"thu\": 5, \"caHocId\": 5, \"phongId\": 8 } ] }" } }
+        },
+        { "name": "Chi tiết (master-detail)", "request": { "method": "GET", "url": "{{baseUrl}}/lop-hoc/{{lopHocId}}/detail" } },
+        { "name": "Search", "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "url": "{{baseUrl}}/lop-hoc/search", "body": { "mode": "raw", "raw": "{ \"pageNumber\": 1, \"pageSize\": 10 }" } } }
+      ]
+    },
+    {
+      "name": "6. Đăng ký",
+      "item": [
+        {
+          "name": "Enroll (transaction, lưu dangKyId/hocPhiId)",
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "var d = pm.response.json().data;", "if (d) { pm.collectionVariables.set('dangKyId', d.dang_ky_id); pm.collectionVariables.set('hocPhiId', d.hoc_phi_id); }" ] } } ],
+          "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "url": "{{baseUrl}}/dang-ky/enroll", "body": { "mode": "raw", "raw": "{ \"hocVienId\": {{hocVienId}}, \"lopHocId\": {{lopHocId}} }" } }
+        },
+        { "name": "Search", "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "url": "{{baseUrl}}/dang-ky/search", "body": { "mode": "raw", "raw": "{ \"pageNumber\": 1, \"pageSize\": 10 }" } } },
+        { "name": "Enroll TRÙNG (demo lỗi)", "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "url": "{{baseUrl}}/dang-ky/enroll", "body": { "mode": "raw", "raw": "{ \"hocVienId\": {{hocVienId}}, \"lopHocId\": {{lopHocId}} }" } } }
+      ]
+    },
+    {
+      "name": "7. Học phí",
+      "item": [
+        { "name": "Thanh toán (một phần)", "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "url": "{{baseUrl}}/hoc-phi/thanh-toan", "body": { "mode": "raw", "raw": "{ \"hocPhiId\": {{hocPhiId}}, \"soTien\": 500000, \"hinhThucTtId\": 10 }" } } },
+        { "name": "Công nợ học viên", "request": { "method": "GET", "url": "{{baseUrl}}/hoc-phi/cong-no/{{hocVienId}}" } },
+        { "name": "Doanh thu (SUM/GROUP BY)", "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "url": "{{baseUrl}}/hoc-phi/doanh-thu", "body": { "mode": "raw", "raw": "{ \"tuNgay\": \"\", \"denNgay\": \"\" }" } } }
+      ]
+    },
+    {
+      "name": "8. Điểm danh",
+      "item": [
+        { "name": "Batch (upsert)", "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "url": "{{baseUrl}}/diem-danh/batch", "body": { "mode": "raw", "raw": "{ \"lopHocId\": {{lopHocId}}, \"buoiSo\": 1, \"ngay\": \"2026-02-01\", \"danhSach\": [ { \"hocVienId\": {{hocVienId}}, \"trangThai\": \"CO_MAT\" } ] }" } } },
+        { "name": "Theo buổi", "request": { "method": "POST", "url": "{{baseUrl}}/diem-danh/buoi?lopHocId={{lopHocId}}&buoiSo=1" } },
+        { "name": "Thống kê chuyên cần", "request": { "method": "GET", "url": "{{baseUrl}}/diem-danh/thong-ke?hocVienId={{hocVienId}}&lopId={{lopHocId}}" } }
+      ]
+    },
+    {
+      "name": "9. Điểm thi",
+      "item": [
+        { "name": "Nhập điểm (tính TK + xếp loại)", "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "url": "{{baseUrl}}/diem-thi/nhap", "body": { "mode": "raw", "raw": "{ \"dangKyId\": {{dangKyId}}, \"diemGk\": 8, \"diemCk\": 9 }" } } },
+        { "name": "Bảng điểm lớp", "request": { "method": "GET", "url": "{{baseUrl}}/diem-thi/lop/{{lopHocId}}" } }
+      ]
+    },
+    {
+      "name": "10. Chứng chỉ",
+      "item": [
+        { "name": "Kiểm tra điều kiện", "request": { "method": "POST", "url": "{{baseUrl}}/chung-chi/kiem-tra/{{dangKyId}}" } },
+        { "name": "Cấp chứng chỉ", "request": { "method": "POST", "url": "{{baseUrl}}/chung-chi/cap?dangKyId={{dangKyId}}&nguoiKy=Hieu truong", "body": { "mode": "formdata", "formdata": [ { "key": "file", "type": "file", "src": [], "description": "Tuỳ chọn: file PDF chứng chỉ" } ] } } },
+        { "name": "Search", "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "url": "{{baseUrl}}/chung-chi/search", "body": { "mode": "raw", "raw": "{ \"pageNumber\": 1, \"pageSize\": 10 }" } } },
+        { "name": "Download PDF", "request": { "method": "GET", "url": "{{baseUrl}}/chung-chi/1/download" }, "description": "Trả file PDF nếu lúc Cấp có đính kèm; nếu không sẽ báo lỗi chưa có file." }
+      ]
+    }
+  ]
+}

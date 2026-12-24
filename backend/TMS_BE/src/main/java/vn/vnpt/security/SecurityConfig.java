@@ -74,8 +74,10 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
             "/v3/api-docs/**", "/swagger-ui/**",
             // other public endpoints of your API may be appended to this array
             "/login", "/actuator/health",
-            // TEST hạ tầng: mở tạm để verify luồng bằng Postman (bỏ khi bật OAuth2 đầy đủ)
-            "/danh-muc/**" };
+            // TEST hạ tầng: mở tạm để verify luồng bằng Postman/Swagger (bỏ khi bật OAuth2 đầy đủ).
+            // Khi chạy production với Keycloak: gỡ các dòng nghiệp vụ dưới để endpoint yêu cầu JWT.
+            "/danh-muc/**", "/hoc-vien/**", "/giao-vien/**", "/khoa-hoc/**", "/lop-hoc/**",
+            "/dang-ky/**", "/hoc-phi/**", "/diem-danh/**", "/diem-thi/**", "/chung-chi/**" };
 
     @Override
     protected void configure(HttpSecurity http) throws Exception {
